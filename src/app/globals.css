@@ -238,3 +238,18 @@ body {
 #task-details {
   border-inline-start: 4px solid var(--cf-focus);
 }
+
+.planner-form { @apply grid gap-3 sm:grid-cols-2; }
+.planner-form label { @apply grid gap-1 text-sm font-semibold; }
+.planner-form :is(input, select, textarea) {
+  @apply min-h-11 w-full rounded-xl border border-border bg-surface px-3 py-2 text-foreground;
+}
+.planner-filter .planner-nav[aria-pressed="true"] { @apply bg-ink text-white; }
+.planner-footer { @apply mt-auto bg-ink text-white; }
+.planner-footer a { @apply inline-flex min-h-11 items-center underline-offset-4 hover:underline; }
+.planner-footer summary { @apply min-h-11 cursor-pointer py-2; }
+@media (max-width: 639px) {
+  .planner-header nav { order: 3; width: 100%; justify-content: space-between; }
+  .planner-hero { min-height: 14rem; }
+  .planner-orbit { right: -3rem; opacity: .45; }
+}
