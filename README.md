@@ -1,20 +1,30 @@
 # CampusFlow
 
-A student planner by [Deborah Oluwatosin Bakare](https://github.com/Debbybaks), the maintainer and sole contributor to this fork's custom implementation.
+CampusFlow is my student planner for the Hatchdev vibe-coding assignment. I built it to answer three questions when I open it: What’s due today? What class is next? What have I already finished?
 
-[Open the live app](https://campusflow-debbybaks.vercel.app/)
+[Open CampusFlow](https://campusflow-debbybaks.vercel.app/)
 
-The Today dashboard brings coursework, task details, progress, and the next class together. Use Tasks to see all sample coursework and Timetable to see the sample classes. Task completion is saved in the browser.
+## What I built
+
+- **Today** puts the next class and task progress up front. Today’s task list is one tap away.
+- **Tasks** lets me add coursework, assign it to a course, attach notes, and filter by open or completed work. Task details open on demand.
+- **Timetable** gives the sample classes their own screen so class times and rooms are easy to find.
+
+The app starts with sample coursework and a sample timetable. Custom tasks, completion status, and the optional display name stay in the current browser. CampusFlow uses Next.js, React, TypeScript, Tailwind CSS, and Heroicons.
 
 ## Run locally
+
+Use Node.js 20.9 or later.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Run `npm run check` for lint and types, then `npm run build` for a production build.
+Open http://localhost:3000. Run `npm run check` for lint and type checks and `npm run build` to verify the production build.
 
-## Workshop credits
+## Workshop reference
 
-Built from [WisdomOfogba/campusflow-workshop](https://github.com/WisdomOfogba/campusflow-workshop). The original workshop commit history, assets, and credits remain in this fork. See [UI resources](docs/UI_RESOURCES.md) and the [asset manifest](docs/ASSET_MANIFEST.md).
+I used [Wisdom Ofogba’s CampusFlow workshop starter](https://github.com/WisdomOfogba/campusflow-workshop) for the project structure, tooling, and build prompts. The forest-green design, screen layout, and task interactions are my implementation. The fork retains the original history and [asset credits](docs/ASSET_MANIFEST.md).
+
+**Deborah Oluwatosin Bakare** · [Debbybaks](https://github.com/Debbybaks)
