@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useSyncExternalStore, type FormEvent } from "react";
-import { AcademicCapIcon, ArrowUpRightIcon, CalendarDaysIcon, CheckIcon, ClockIcon, ClipboardDocumentListIcon, SunIcon } from "@heroicons/react/24/outline";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { AcademicCapIcon, ArrowUpRightIcon, CalendarDaysIcon, CheckIcon, ClipboardDocumentListIcon, SunIcon } from "@heroicons/react/24/outline";
 import { courses, tasks, type Task } from "@/lib/planner";
 import { TaskDetails } from "./task-details";
 
@@ -15,7 +15,6 @@ const storageKey = "campusflow-completed-v1";
 const customKey = "campusflow-custom-tasks";
 const nameKey = "campusflow-profile-name";
 const eventName = "campusflow-completion";
-let fallback: string | null = null;
 
 function subscribe(notify: () => void) {
   window.addEventListener("storage", notify);
@@ -27,7 +26,6 @@ function subscribe(notify: () => void) {
 }
 
 function completedSnapshot() {
-  if (fallback !== null) return fallback;
   try {
     return window.localStorage.getItem(storageKey) ?? "[]";
   } catch {
@@ -66,14 +64,38 @@ function parseTasks(value: string): Task[] {
   }
 }
 
+function PlannerDialog({ title, children, onClose }: {
+  title: string;
+  children: ReactNode;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+  return (
+    <dialog ref={ref} aria-labelledby="planner-dialog-title" className="planner-dialog" onClose={onClose}>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 id="planner-dialog-title" className="font-display text-4xl">{title}</h2>
+        <button type="button" className="planner-nav" onClick={onClose}>Close</button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
+
 export function Planner() {
   const [view, setView] = useState<(typeof sections)[number]["label"]>("Today");
   const [selected, setSelected] = useState<string>(tasks[0].id);
   const [filter, setFilter] = useState<"All" | "Open" | "Done">("All");
-  const [dialog, setDialog] = useState<"task" | "profile" | null>(null);
+  const [dialog, setDialog] = useState<"task" | "profile" | "details" | "guide" | null>(null);
   const [feedback, setFeedback] = useState("");
   const [storageError, setStorageError] = useState("");
-  const completed = parseCompleted(useSyncExternalStore(subscribe, completedSnapshot, () => "[]"));
+  const [fallback, setFallback] = useState<string | null>(null);
+  const savedCompletion = useSyncExternalStore(subscribe, completedSnapshot, () => "[]");
+  const completed = parseCompleted(fallback ?? savedCompletion);
   const custom = parseTasks(useSyncExternalStore(subscribe, () => readLocal(customKey, "[]"), () => "[]"));
   const name = useSyncExternalStore(subscribe, () => readLocal(nameKey, ""), () => "");
   const allTasks = [...custom, ...tasks];
@@ -113,23 +135,23 @@ export function Planner() {
     setSelected(task.id);
     setView(task.due === "Today" ? "Today" : "Tasks");
     setFilter("All");
-    setDialog(null);
+    setDialog("details");
     setFeedback("Task added.");
   }
 
-  function openEditor(editor: "task" | "profile") {
+  function openEditor(editor: "task" | "profile" | "details" | "guide") {
     setStorageError("");
     setDialog(editor);
   }
 
   function toggleTask(id: string) {
-    const latest = parseCompleted(completedSnapshot());
+    const latest = parseCompleted(fallback ?? completedSnapshot());
     const next = JSON.stringify(latest.includes(id) ? latest.filter(item => item !== id) : [...latest, id]);
     try {
       window.localStorage.setItem(storageKey, next);
-      fallback = null;
+      setFallback(null);
     } catch {
-      fallback = next;
+      setFallback(next);
     }
     window.dispatchEvent(new Event(eventName));
   }
@@ -156,24 +178,38 @@ export function Planner() {
         </div>
       </header>
       <main id="main-content" className="planner-shell space-y-6 py-6 sm:py-10">
-        <div className="planner-hero">
-          <div aria-hidden="true" className="planner-orbit"><span /><span /><span /></div>
-          <div>
-            <p className="planner-hero-label"><SunIcon className="size-4" aria-hidden="true" /> {name ? `Hello, ${name}` : "Student planner"}</p>
-            <h1 className="mt-3 font-display text-6xl leading-none sm:text-7xl">{view === "Today" ? "Your day, in focus." : view}</h1>
-          </div>
-          {view !== "Timetable" && <div className="planner-progress">
-            <p className="text-sm font-semibold" aria-live="polite">{doneCount} of {scheduled.length} tasks complete</p>
-            <progress aria-label="Task completion" value={doneCount} max={scheduled.length} />
-          </div>}
-        </div>
+        {view === "Today" ? (
+          <section className="planner-cover" aria-labelledby="today-title">
+            <div className="planner-cover-copy">
+              <p className="planner-cover-label"><SunIcon className="size-5" aria-hidden="true" /> {name ? `Hello, ${name}` : "Today’s planner"}</p>
+              <h1 id="today-title" className="font-display">Make room for<br /> <em>what’s next.</em></h1>
+              <p className="planner-cover-intro">See what’s due, plan around your next class, and give each task your attention.</p>
+              <div className="flex flex-wrap gap-2">
+                <a className="planner-primary" href="#tasks-title">Today’s tasks <ArrowUpRightIcon className="size-4" aria-hidden="true" /></a>
+                <button className="planner-nav" type="button" onClick={() => openEditor("task")}>+ Add task</button>
+              </div>
+            </div>
+            <div className="planner-cover-visual">
+              <div className="planner-paper">
+                <p className="planner-paper-label"><CalendarDaysIcon className="size-5" aria-hidden="true" /> Next class</p>
+                <h2 className="font-display text-4xl leading-none">{nextClass.name}</h2>
+                <p className="text-sm">{nextClass.time} · {nextClass.room}</p>
+                <button className="planner-nav" type="button" onClick={() => setView("Timetable")}>View timetable <ArrowUpRightIcon className="size-4" aria-hidden="true" /></button>
+                <div className="planner-paper-progress">
+                  <p className="text-sm font-semibold" aria-live="polite">{doneCount} of {scheduled.length} tasks complete</p>
+                  <progress aria-label="Task completion" value={doneCount} max={scheduled.length} />
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : (
+          <header className="planner-view-heading">
+            <h1 className="font-display text-6xl">{view}</h1>
+          </header>
+        )}
 
         <p role="status" className={feedback ? "text-sm text-muted-foreground" : "sr-only"}>{feedback}</p>
-        {dialog === "task" && <section className="planner-card" aria-labelledby="add-title">
-          <div className="flex justify-between gap-2">
-            <h2 id="add-title" className="font-display text-4xl">New task</h2>
-            <button type="button" className="planner-nav" onClick={() => setDialog(null)}>Cancel</button>
-          </div>
+        {dialog === "task" && <PlannerDialog key="task" title="New task" onClose={() => setDialog(null)}>
           <form className="planner-form mt-4" onSubmit={addTask}>
             <label>Task name <input name="title" maxLength={100} required /></label>
             <label>Due <select name="due"><option>Today</option><option>Tomorrow</option></select></label>
@@ -182,12 +218,8 @@ export function Planner() {
             {storageError && <p role="alert">{storageError}</p>}
             <button className="planner-primary sm:col-span-2" type="submit">Save task</button>
           </form>
-        </section>}
-        {dialog === "profile" && <section id="campus-profile" className="planner-card" aria-labelledby="profile-title">
-          <div className="flex justify-between gap-2">
-            <h2 id="profile-title" className="font-display text-4xl">{name ? "Your profile" : "Sign in on this device"}</h2>
-            <button type="button" className="planner-nav" onClick={() => setDialog(null)}>Close</button>
-          </div>
+        </PlannerDialog>}
+        {dialog === "profile" && <PlannerDialog key="profile" title={name ? "Your profile" : "Sign in on this device"} onClose={() => setDialog(null)}>
           <p className="mt-2 text-sm text-muted-foreground">Your name and tasks stay in this browser. No password or online account is needed.</p>
           <form className="planner-form mt-4" onSubmit={event => {
             event.preventDefault();
@@ -200,7 +232,21 @@ export function Planner() {
             <button className="planner-primary self-end" type="submit">{name ? "Save name" : "Continue"}</button>
             {name && <button className="planner-nav" type="button" onClick={() => { if (saveLocally(nameKey, "")) setDialog(null); }}>Sign out</button>}
           </form>
-        </section>}
+        </PlannerDialog>}
+        {dialog === "details" && currentTask && (
+          <PlannerDialog key="details" title="Task details" onClose={() => setDialog(null)}>
+            <TaskDetails task={currentTask} complete={completed.includes(currentTask.id)} onToggle={() => { toggleTask(currentTask.id); if (filter !== "All") setDialog(null); }} />
+          </PlannerDialog>
+        )}
+        {dialog === "guide" && (
+          <PlannerDialog key="guide" title="How CampusFlow works" onClose={() => setDialog(null)}>
+            <ol className="list-decimal space-y-3 pl-6 text-muted-foreground">
+              <li>Add your coursework under Today or Tasks.</li>
+              <li>Open any task for notes and mark it complete.</li>
+              <li>Check Timetable for class times and locations.</li>
+            </ol>
+          </PlannerDialog>
+        )}
 
         {view === "Timetable" ? (
           <section className="planner-card" aria-labelledby="classes-title">
@@ -213,14 +259,11 @@ export function Planner() {
             </ul>
           </section>
         ) : (
-          <div className="planner-dashboard">
+          <div className="planner-focused">
             <section className="planner-card planner-work" aria-labelledby="tasks-title">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 id="tasks-title" className="font-display text-4xl">{view === "Today" ? "Due today" : "All tasks"}</h2>
-                <button type="button" className="planner-primary px-3" onClick={() => {
-                  openEditor("task");
-                  window.requestAnimationFrame(() => document.getElementById("add-title")?.scrollIntoView({ block: "center" }));
-                }}>+ Add task</button>
+                <button type="button" className="planner-primary px-3" onClick={() => openEditor("task")}>+ Add task</button>
               </div>
               <div className="planner-filter mt-4 flex flex-wrap gap-2" aria-label="Task status">
                 {(["All", "Open", "Done"] as const).map(item =>
@@ -231,7 +274,7 @@ export function Planner() {
               <ul className="mt-4 space-y-2">
                 {visibleTasks.map(task => (
                   <li key={task.id}>
-                    <button type="button" aria-pressed={currentTask?.id === task.id} aria-controls="task-details" className="planner-task" onClick={() => setSelected(task.id)}>
+                    <button type="button" aria-haspopup="dialog" className="planner-task" onClick={() => { setSelected(task.id); openEditor("details"); }}>
                       <span className="planner-icon-tile"><ClipboardDocumentListIcon className="size-5" aria-hidden="true" /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{task.title}</span>
@@ -243,17 +286,7 @@ export function Planner() {
                 ))}
               </ul>
             </section>
-            <div className="grid gap-5">
-              {view === "Today" && <section className="planner-card planner-class" aria-labelledby="class-title">
-                <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                  <span className="planner-icon-tile"><CalendarDaysIcon className="size-5" aria-hidden="true" /></span> Next class
-                </div>
-                <h2 id="class-title" className="mt-3 font-display text-4xl">{nextClass.name}</h2>
-                <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><ClockIcon className="size-4" aria-hidden="true" /> {nextClass.time} · {nextClass.room}</p>
-                <button className="planner-nav mt-3" type="button" onClick={() => setView("Timetable")}>View timetable <ArrowUpRightIcon className="size-4" aria-hidden="true" /></button>
-              </section>}
-              {currentTask && <TaskDetails task={currentTask} complete={completed.includes(currentTask.id)} onToggle={() => toggleTask(currentTask.id)} />}
-            </div>
+
           </div>
         )}
         <p className="text-sm text-muted-foreground">Sample coursework and classes</p>
@@ -262,14 +295,11 @@ export function Planner() {
         <div className="planner-shell flex flex-wrap items-center justify-between gap-4 py-6">
           <strong>CampusFlow</strong>
           <nav aria-label="Footer" className="flex flex-wrap gap-3">
-            <a href="#campus-guide">How it works</a>
+            <button type="button" onClick={() => openEditor("guide")}>How it works</button>
             <a href="#main-content" onClick={() => { setView("Timetable"); setFilter("All"); }}>Timetable</a>
             <a href="#main-content" onClick={() => openEditor("profile")}>{name ? "My profile" : "Sign in"}</a>
           </nav>
-          <details className="w-full" id="campus-guide">
-            <summary>How to use CampusFlow</summary>
-            <p className="mt-2 text-sm">Add a task, choose when it’s due, and mark it complete when you’re done. Use Timetable to see the sample class schedule.</p>
-          </details>
+
         </div>
       </footer>
     </>
