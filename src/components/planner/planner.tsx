@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { AcademicCapIcon, ArrowUpRightIcon, CalendarDaysIcon, CheckIcon, ClipboardDocumentListIcon, SunIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon, ArrowUpRightIcon, CalendarDaysIcon, CheckIcon, ClockIcon, ClipboardDocumentListIcon, SunIcon } from "@heroicons/react/24/outline";
 import { courses, tasks } from "@/lib/planner";
 import { TaskDetails } from "./task-details";
 
@@ -69,7 +69,7 @@ export function Planner() {
       <header className="planner-header">
         <div className="planner-shell flex flex-wrap items-center justify-between gap-3 py-3">
           <div className="flex items-center gap-2 text-lg font-bold">
-            <AcademicCapIcon className="size-7" aria-hidden="true" /> CampusFlow
+            <span className="planner-brand-icon"><AcademicCapIcon className="size-6" aria-hidden="true" /></span> CampusFlow
           </div>
           <nav aria-label="Planner" className="flex flex-wrap gap-1">
             {sections.map(({ label, icon: Icon }) => (
@@ -85,9 +85,10 @@ export function Planner() {
       </header>
       <main id="main-content" className="planner-shell space-y-6 py-6 sm:py-10">
         <div className="planner-hero">
+          <div aria-hidden="true" className="planner-orbit"><span /><span /><span /></div>
           <div>
             <p className="planner-hero-label"><SunIcon className="size-4" aria-hidden="true" /> Student planner</p>
-            <h1 className="mt-2 font-display text-6xl leading-none sm:text-7xl">{view === "Today" ? "Your day, in focus." : view}</h1>
+            <h1 className="mt-3 font-display text-6xl leading-none sm:text-7xl">{view === "Today" ? "Your day, in focus." : view}</h1>
           </div>
           {view !== "Timetable" && <div className="planner-progress">
             <p className="text-sm font-semibold" aria-live="polite">{doneCount} of {visibleTasks.length} tasks complete</p>
@@ -106,7 +107,7 @@ export function Planner() {
             </ul>
           </section>
         ) : (
-          <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          <div className="planner-dashboard">
             <section className="planner-card planner-work" aria-labelledby="tasks-title">
               <h2 id="tasks-title" className="font-display text-4xl">{view === "Today" ? "Due today" : "All tasks"}</h2>
               <ul className="mt-4 space-y-2">
@@ -125,15 +126,15 @@ export function Planner() {
               </ul>
             </section>
             <div className="grid gap-5">
-              <TaskDetails task={currentTask} complete={completed.includes(currentTask.id)} onToggle={() => toggleTask(currentTask.id)} />
               {view === "Today" && <section className="planner-card planner-class" aria-labelledby="class-title">
                 <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
                   <span className="planner-icon-tile"><CalendarDaysIcon className="size-5" aria-hidden="true" /></span> Next class
                 </div>
-                <h2 id="class-title" className="mt-2 font-display text-3xl">{nextClass.name}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">{nextClass.time} · {nextClass.room}</p>
+                <h2 id="class-title" className="mt-3 font-display text-4xl">{nextClass.name}</h2>
+                <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><ClockIcon className="size-4" aria-hidden="true" /> {nextClass.time} · {nextClass.room}</p>
                 <button className="planner-nav mt-3" type="button" onClick={() => setView("Timetable")}>View timetable <ArrowUpRightIcon className="size-4" aria-hidden="true" /></button>
               </section>}
+              <TaskDetails task={currentTask} complete={completed.includes(currentTask.id)} onToggle={() => toggleTask(currentTask.id)} />
             </div>
           </div>
         )}
