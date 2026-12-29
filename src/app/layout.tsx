@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { Instrument_Serif, DM_Sans } from "next/font/google";
 import "./globals.css";
 
-// Provisional typography (see docs/DESIGN_GUIDELINES.md → Typography research).
-const figtree = Figtree({
-  variable: "--font-figtree",
+const uiFont = DM_Sans({
+  variable: "--font-ui",
   subsets: ["latin"],
 });
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+const headingFont = Instrument_Serif({
+  weight: "400",
+  variable: "--font-heading",
   subsets: ["latin"],
 });
 
@@ -22,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${figtree.variable} ${bricolage.variable} h-full antialiased`}
+      className={`${uiFont.variable} ${headingFont.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>

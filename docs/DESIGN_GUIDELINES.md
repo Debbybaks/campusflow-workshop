@@ -91,3 +91,7 @@ Rules:
 
 - Logo: `public/assets/logos/`. Mark = rounded ink tile + open "C" + highlighter check flowing out of the C. Use `campusflow-logo.svg` on light, `campusflow-logo-dark.svg` on dark, and the mark alone at ≤ 32 px. Keep clear space of at least ¼ of the mark's height around the logo. Do not recolour, stretch or add effects.
 - Decorative: `pattern-dot-grid.svg` and `background-flow-lines.svg`, at low opacity only, behind non-working surfaces such as onboarding and empty states.
+
+## Student implementation
+
+The planner uses forest green, warm paper and sage surfaces. Instrument Serif is used for page and card headings, with DM Sans for navigation and body text. The top navigation switches between Today, Tasks and Timetable. Task completion is stored in the browser. Coursework and class times are labelled as sample data.

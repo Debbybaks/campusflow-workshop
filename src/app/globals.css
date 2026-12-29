@@ -9,27 +9,32 @@
  * extend these tokens instead.
  */
 :root {
-  --cf-ink: #172340; /* brand ink (logo tile, primary text) */
-  --cf-highlight: #f7c548; /* highlighter accent (logo check) — decorative, not for text */
-  --cf-background: #f6f7fb;
-  --cf-surface: #ffffff;
-  --cf-surface-muted: #eef1f7;
-  --cf-border: #d5dae6;
-  --cf-foreground: #172340;
-  --cf-muted-foreground: #5b6478;
-  --cf-focus: #2f5bea;
+  --cf-ink: #233a30; /* brand ink (logo tile, primary text) */
+  --cf-highlight: #e7c79c; /* highlighter accent (logo check) — decorative, not for text */
+  --cf-background: #f5f2ea;
+  --cf-surface: #fffcf6;
+  --cf-surface-muted: #e9ede2;
+  --cf-border: #d1d7c9;
+  --cf-foreground: #233a30;
+  --cf-muted-foreground: #4c6156;
+  --cf-focus: #26604b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --cf-background: #0e1526;
-    --cf-surface: #151e33;
-    --cf-surface-muted: #1c2740;
-    --cf-border: #2a3754;
-    --cf-foreground: #eef1f7;
-    --cf-muted-foreground: #a3adc2;
-    --cf-focus: #8aa6ff;
+    --cf-background: #17251f;
+    --cf-surface: #203129;
+    --cf-surface-muted: #293d32;
+    --cf-border: #52675a;
+    --cf-foreground: #f4f1e9;
+    --cf-muted-foreground: #b8c8bd;
+    --cf-focus: #a4d5b5;
   }
+}
+
+:focus-visible {
+  outline: 3px solid var(--cf-focus);
+  outline-offset: 3px;
 }
 
 @theme inline {
@@ -42,8 +47,8 @@
   --color-foreground: var(--cf-foreground);
   --color-muted-foreground: var(--cf-muted-foreground);
   --color-focus: var(--cf-focus);
-  --font-sans: var(--font-figtree);
-  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-ui);
+  --font-display: var(--font-heading);
 }
 
 body {
@@ -60,4 +65,113 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+.planner-shell {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-8;
+}
+
+.planner-header {
+  @apply border-b border-border bg-surface;
+}
+
+.planner-hero {
+  @apply flex flex-wrap items-end justify-between gap-4 rounded-3xl bg-ink px-6 py-8 text-white sm:px-10 sm:py-12;
+}
+
+.planner-card {
+  @apply rounded-2xl border border-border bg-surface p-5 sm:p-6;
+}
+
+.planner-nav {
+  @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold hover:bg-surface-muted sm:px-3;
+}
+
+.planner-nav[aria-current="page"] {
+  @apply bg-surface-muted;
+}
+
+.planner-task {
+  @apply flex min-h-16 w-full items-center justify-between gap-3 rounded-xl border border-border px-3 py-3 text-left hover:bg-surface-muted;
+}
+
+.planner-task[aria-pressed="true"] {
+  @apply border-focus bg-surface-muted;
+}
+
+.planner-primary {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-ink px-4 text-sm font-bold text-white hover:underline;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cf-ink: #334e3e;
+  }
+}
+
+.planner-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 15rem;
+  overflow: hidden;
+  align-items: end;
+  background-image:
+    radial-gradient(ellipse at 82% 0%, #496650 0%, transparent 64%),
+    linear-gradient(112deg, #172e25, #274337);
+}
+
+.planner-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: repeating-radial-gradient(
+    ellipse at 89% 125%, transparent 0 15px, rgb(224 239 207 / 10%) 16px 17px, transparent 18px 28px
+  );
+  mask-image: linear-gradient(75deg, transparent 22%, #000 78%);
+}
+
+.planner-hero-label {
+  @apply inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold;
+  background: rgb(255 255 255 / 12%);
+}
+
+.planner-progress {
+  @apply grid w-full gap-2 rounded-2xl border px-4 py-3 sm:w-auto sm:min-w-44;
+  border-color: rgb(255 255 255 / 24%);
+  background: rgb(19 40 30 / 85%);
+}
+
+.planner-progress progress {
+  width: 100%;
+  height: .5rem;
+  accent-color: var(--cf-highlight);
+}
+
+.planner-card {
+  box-shadow: 0 8px 25px rgb(30 52 40 / 6%);
+}
+
+.planner-work {
+  min-height: 15rem;
+}
+
+.planner-task {
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.planner-icon-tile {
+  @apply grid size-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-foreground;
+}
+
+.planner-task[aria-pressed="true"] .planner-icon-tile {
+  @apply bg-ink text-white;
+}
+
+.planner-class {
+  background: var(--cf-surface-muted);
+}
+
+.planner-class .planner-icon-tile {
+  @apply bg-surface;
 }
