@@ -7,8 +7,7 @@ export function TaskDetails({ task, complete, onToggle }: {
   onToggle: () => void;
 }) {
   return (
-    <section id="task-details" className="planner-card space-y-4" aria-labelledby="details-title">
-      <p className="text-sm font-semibold text-muted-foreground">Task details</p>
+    <section id="task-details" className="space-y-4" aria-labelledby="details-title">
       <h2 id="details-title" className="font-display text-3xl leading-tight">{task.title}</h2>
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <div><dt className="text-muted-foreground">Course</dt><dd className="font-semibold">{task.course}</dd></div>
