@@ -286,11 +286,10 @@ export function Planner() {
 
         {view === "Profile" ? (
           <section className="planner-profile planner-focused" aria-labelledby="profile-name">
-            <div aria-hidden="true" className="planner-profile-cover" />
             <div className="planner-profile-body">
-              <div aria-hidden="true" className="planner-profile-avatar">{initials}</div>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
+              <div className="planner-profile-heading">
+                <div aria-hidden="true" className="planner-profile-avatar">{initials}</div>
+                <div className="min-w-0 flex-1">
                   <h1 id="profile-name" tabIndex={-1} className="break-words font-display text-5xl sm:text-6xl">{name || "Your profile"}</h1>
                   {campus && <p className="mt-1 break-words text-muted-foreground">{campus}</p>}
                 </div>
