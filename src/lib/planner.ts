@@ -10,4 +10,10 @@ export const tasks = [
   { id: "model", title: "Review the optimisation notes", course: "MAT 307", due: "Tomorrow", notes: "Practise writing the objective function and constraints for a transportation problem." },
 ] as const;
 
-export type Task = (typeof tasks)[number];
+export type Task = {
+  id: string;
+  title: string;
+  course: string;
+  due: "Today" | "Tomorrow";
+  notes: string;
+};
