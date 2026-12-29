@@ -249,7 +249,7 @@ export function Planner() {
             <button className="planner-primary sm:col-span-2" type="submit">Save task</button>
           </form>
         </PlannerDialog>}
-        {dialog === "profile" && <PlannerDialog key="profile" title={name ? "Edit profile" : "Set up your profile"} onClose={() => setDialog(null)}>
+        {dialog === "profile" && <PlannerDialog key="profile" title={name ? "Edit student profile" : "Set up your student profile"} onClose={() => setDialog(null)}>
           <p className="mt-2 text-sm text-muted-foreground">This browser saves your name and tasks. You don’t need a password.</p>
           <form className="planner-form mt-4" onSubmit={event => {
             event.preventDefault();
@@ -275,7 +275,7 @@ export function Planner() {
           </PlannerDialog>
         )}
         {dialog === "guide" && (
-          <PlannerDialog key="guide" title="How CampusFlow works" onClose={() => setDialog(null)}>
+          <PlannerDialog key="guide" title="Planner help" onClose={() => setDialog(null)}>
             <ol className="list-decimal space-y-3 pl-6 text-muted-foreground">
               <li>Use Add task to save coursework or a reminder.</li>
               <li>Open a task to read its notes or mark it done.</li>
@@ -296,7 +296,7 @@ export function Planner() {
                 </div>
                 <button type="button" className="planner-nav" onClick={() => openEditor("profile")}>Edit profile</button>
               </div>
-              <p className="mt-2 text-sm text-muted-foreground">Profile saved on this device</p>
+              <p className="mt-2 text-sm text-muted-foreground">Your planner details stay on this device.</p>
               <div className="planner-profile-stats">
                 <div><strong>{custom.length}</strong><span>Tasks you added</span></div>
                 <div><strong>{personalDone}</strong><span>Tasks completed</span></div>
@@ -357,7 +357,7 @@ export function Planner() {
         <div className="planner-shell flex flex-wrap items-center justify-between gap-4 py-6">
           <strong>CampusFlow</strong>
           <nav aria-label="Footer" className="flex flex-wrap gap-3">
-            <button type="button" onClick={() => openEditor("guide")}>How it works</button>
+            <button type="button" onClick={() => openEditor("guide")}>Planner help</button>
             <a href="#main-content" onClick={() => { setView("Timetable"); setFilter("All"); }}>Timetable</a>
             <button type="button" onClick={showProfile}>{name ? "My profile" : "Sign in"}</button>
           </nav>
