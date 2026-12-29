@@ -14,6 +14,7 @@ const sections = [
 const storageKey = "campusflow-completed-v1";
 const customKey = "campusflow-custom-tasks";
 const nameKey = "campusflow-profile-name";
+const profileKey = "campusflow-profile-v1";
 const eventName = "campusflow-completion";
 
 function subscribe(notify: () => void) {
@@ -64,6 +65,19 @@ function parseTasks(value: string): Task[] {
   }
 }
 
+function readProfile(value: string, previousName: string) {
+  try {
+    const profile: unknown = JSON.parse(value);
+    if (profile && typeof profile === "object" && "name" in profile && "campus" in profile
+      && typeof profile.name === "string" && typeof profile.campus === "string") {
+      return { name: profile.name, campus: profile.campus };
+    }
+  } catch {
+    // Fall back to the previously saved display name.
+  }
+  return { name: previousName, campus: "" };
+}
+
 function PlannerDialog({ title, children, onClose }: {
   title: string;
   children: ReactNode;
@@ -87,7 +101,7 @@ function PlannerDialog({ title, children, onClose }: {
 }
 
 export function Planner() {
-  const [view, setView] = useState<(typeof sections)[number]["label"]>("Today");
+  const [view, setView] = useState<(typeof sections)[number]["label"] | "Profile">("Today");
   const [selected, setSelected] = useState<string>(tasks[0].id);
   const [filter, setFilter] = useState<"All" | "Open" | "Done">("All");
   const [dialog, setDialog] = useState<"task" | "profile" | "details" | "guide" | null>(null);
@@ -97,7 +111,12 @@ export function Planner() {
   const savedCompletion = useSyncExternalStore(subscribe, completedSnapshot, () => "[]");
   const completed = parseCompleted(fallback ?? savedCompletion);
   const custom = parseTasks(useSyncExternalStore(subscribe, () => readLocal(customKey, "[]"), () => "[]"));
-  const name = useSyncExternalStore(subscribe, () => readLocal(nameKey, ""), () => "");
+  const previousName = useSyncExternalStore(subscribe, () => readLocal(nameKey, ""), () => "");
+  const storedProfile = useSyncExternalStore(subscribe, () => readLocal(profileKey, "null"), () => "null");
+  const { name, campus } = readProfile(storedProfile, previousName);
+  const initials = name.trim().split(/\s+/).slice(0, 2)
+    .map(part => Array.from(part)[0] ?? "").join("").toLocaleUpperCase();
+  const personalDone = custom.filter(task => completed.includes(task.id)).length;
   const allTasks = [...custom, ...tasks];
   const scheduled = view === "Today" ? allTasks.filter(task => task.due === "Today") : allTasks;
   const visibleTasks = scheduled.filter(task => filter === "All" || completed.includes(task.id) === (filter === "Done"));
@@ -144,6 +163,17 @@ export function Planner() {
     setDialog(editor);
   }
 
+  function showProfile() {
+    if (name) {
+      setStorageError("");
+      setView("Profile");
+      window.requestAnimationFrame(() => {
+        document.getElementById("profile-name")?.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      });
+    } else openEditor("profile");
+  }
+
   function toggleTask(id: string) {
     const latest = parseCompleted(fallback ?? completedSnapshot());
     const next = JSON.stringify(latest.includes(id) ? latest.filter(item => item !== id) : [...latest, id]);
@@ -174,7 +204,7 @@ export function Planner() {
               </button>
             ))}
           </nav>
-          <button type="button" className="planner-nav" onClick={() => openEditor("profile")}>{name ? "My profile" : "Sign in"}</button>
+          <button type="button" className="planner-nav" aria-current={view === "Profile" ? "page" : undefined} onClick={showProfile}>{name ? "My profile" : "Sign in"}</button>
         </div>
       </header>
       <main id="main-content" className="planner-shell space-y-6 py-6 sm:py-10">
@@ -202,7 +232,7 @@ export function Planner() {
               </div>
             </div>
           </section>
-        ) : (
+        ) : view !== "Profile" && (
           <header className="planner-view-heading">
             <h1 className="font-display text-6xl">{view}</h1>
           </header>
@@ -219,18 +249,24 @@ export function Planner() {
             <button className="planner-primary sm:col-span-2" type="submit">Save task</button>
           </form>
         </PlannerDialog>}
-        {dialog === "profile" && <PlannerDialog key="profile" title={name ? "Your profile" : "Sign in on this device"} onClose={() => setDialog(null)}>
+        {dialog === "profile" && <PlannerDialog key="profile" title={name ? "Edit profile" : "Set up your profile"} onClose={() => setDialog(null)}>
           <p className="mt-2 text-sm text-muted-foreground">This browser saves your name and tasks. You don’t need a password.</p>
           <form className="planner-form mt-4" onSubmit={event => {
             event.preventDefault();
-            const next = String(new FormData(event.currentTarget).get("name") ?? "").trim();
-            if (!next) { setStorageError("Enter a display name."); return; }
-            if (saveLocally(nameKey, next)) setDialog(null);
+            const form = new FormData(event.currentTarget);
+            const nextName = String(form.get("name") ?? "").trim();
+            if (!nextName) { setStorageError("Enter a display name."); return; }
+            const next = { name: nextName, campus: String(form.get("campus") ?? "").trim() };
+            if (saveLocally(profileKey, JSON.stringify(next))) {
+              setDialog(null);
+              setView("Profile");
+              window.requestAnimationFrame(() => document.getElementById("profile-name")?.focus());
+            }
           }}>
-            <label>Display name <input name="name" defaultValue={name} maxLength={35} required /></label>
+            <label>Display name <input name="name" defaultValue={name} maxLength={35} autoComplete="nickname" required /></label>
+            <label>Campus or school (optional) <input name="campus" defaultValue={campus} maxLength={65} autoComplete="organization" /></label>
             {storageError && <p role="alert">{storageError}</p>}
             <button className="planner-primary self-end" type="submit">{name ? "Save name" : "Continue"}</button>
-            {name && <button className="planner-nav" type="button" onClick={() => { if (saveLocally(nameKey, "")) setDialog(null); }}>Sign out</button>}
           </form>
         </PlannerDialog>}
         {dialog === "details" && currentTask && (
@@ -248,7 +284,33 @@ export function Planner() {
           </PlannerDialog>
         )}
 
-        {view === "Timetable" ? (
+        {view === "Profile" ? (
+          <section className="planner-profile planner-focused" aria-labelledby="profile-name">
+            <div aria-hidden="true" className="planner-profile-cover" />
+            <div className="planner-profile-body">
+              <div aria-hidden="true" className="planner-profile-avatar">{initials}</div>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h1 id="profile-name" tabIndex={-1} className="break-words font-display text-5xl sm:text-6xl">{name || "Your profile"}</h1>
+                  {campus && <p className="mt-1 break-words text-muted-foreground">{campus}</p>}
+                </div>
+                <button type="button" className="planner-nav" onClick={() => openEditor("profile")}>Edit profile</button>
+              </div>
+              <p className="mt-2 text-sm text-muted-foreground">Profile saved on this device</p>
+              <div className="planner-profile-stats">
+                <div><strong>{custom.length}</strong><span>Tasks you added</span></div>
+                <div><strong>{personalDone}</strong><span>Tasks completed</span></div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button className="planner-primary" type="button" onClick={() => { setView("Tasks"); setFilter("All"); }}>Open tasks</button>
+                <button className="planner-nav" type="button" onClick={() => {
+                  if (saveLocally(profileKey, JSON.stringify({ name: "", campus: "" }))) setView("Today");
+                }}>Sign out</button>
+              </div>
+              {storageError && !dialog && <p className="mt-2 text-sm" role="alert">{storageError}</p>}
+            </div>
+          </section>
+        ) : view === "Timetable" ? (
           <section className="planner-card" aria-labelledby="classes-title">
             <h2 id="classes-title" className="font-display text-4xl">Today&apos;s classes</h2>
             <ul className="mt-4 divide-y divide-border">
@@ -289,7 +351,7 @@ export function Planner() {
 
           </div>
         )}
-        <p className="text-sm text-muted-foreground">Sample coursework and classes</p>
+        {view !== "Profile" && <p className="text-sm text-muted-foreground">Sample coursework and classes</p>}
       </main>
       <footer className="planner-footer">
         <div className="planner-shell flex flex-wrap items-center justify-between gap-4 py-6">
@@ -297,7 +359,7 @@ export function Planner() {
           <nav aria-label="Footer" className="flex flex-wrap gap-3">
             <button type="button" onClick={() => openEditor("guide")}>How it works</button>
             <a href="#main-content" onClick={() => { setView("Timetable"); setFilter("All"); }}>Timetable</a>
-            <a href="#main-content" onClick={() => openEditor("profile")}>{name ? "My profile" : "Sign in"}</a>
+            <button type="button" onClick={showProfile}>{name ? "My profile" : "Sign in"}</button>
           </nav>
 
         </div>

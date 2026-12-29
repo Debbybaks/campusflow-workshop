@@ -306,3 +306,22 @@ body {
   .planner-cover { min-height: unset; gap: 24px; }
   .planner-cover-visual { padding: 10px 12px 18px; }
 }
+
+.planner-profile {
+  @apply overflow-hidden rounded-3xl border border-border bg-surface;
+  box-shadow: 0 16px 45px rgb(29 56 46 / 13%);
+}
+.planner-profile-cover {
+  height: clamp(105px, 20vw, 155px);
+  background: radial-gradient(ellipse at 88% -20%, #779771, transparent 63%), linear-gradient(125deg, #233b32, #456957);
+}
+.planner-profile-body { @apply px-5 pb-6 sm:px-8 sm:pb-8; }
+.planner-profile-avatar {
+  @apply relative -mt-10 mb-3 grid size-20 place-items-center rounded-3xl border-4 border-surface text-2xl font-bold;
+  background: #dce8ad;
+  color: #233b32;
+}
+.planner-profile-stats { @apply my-4 grid grid-cols-2 gap-3; }
+.planner-profile-stats > div { @apply rounded-xl border border-border bg-surface-muted p-3 sm:p-4; }
+.planner-profile-stats strong { @apply block font-display text-4xl leading-none; }
+.planner-profile-stats span { @apply mt-1 block text-sm text-muted-foreground; }
