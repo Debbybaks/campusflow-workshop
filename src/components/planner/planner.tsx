@@ -182,8 +182,8 @@ export function Planner() {
           <section className="planner-cover" aria-labelledby="today-title">
             <div className="planner-cover-copy">
               <p className="planner-cover-label"><SunIcon className="size-5" aria-hidden="true" /> {name ? `Hello, ${name}` : "Today’s planner"}</p>
-              <h1 id="today-title" className="font-display">Make room for<br /> <em>what’s next.</em></h1>
-              <p className="planner-cover-intro">See what’s due, plan around your next class, and give each task your attention.</p>
+              <h1 id="today-title" className="font-display">What’s on<br /> <em>today?</em></h1>
+              <p className="planner-cover-intro">Check what’s due and when your next class starts.</p>
               <div className="flex flex-wrap gap-2">
                 <a className="planner-primary" href="#tasks-title">Today’s tasks <ArrowUpRightIcon className="size-4" aria-hidden="true" /></a>
                 <button className="planner-nav" type="button" onClick={() => openEditor("task")}>+ Add task</button>
@@ -220,7 +220,7 @@ export function Planner() {
           </form>
         </PlannerDialog>}
         {dialog === "profile" && <PlannerDialog key="profile" title={name ? "Your profile" : "Sign in on this device"} onClose={() => setDialog(null)}>
-          <p className="mt-2 text-sm text-muted-foreground">Your name and tasks stay in this browser. No password or online account is needed.</p>
+          <p className="mt-2 text-sm text-muted-foreground">This browser saves your name and tasks. You don’t need a password.</p>
           <form className="planner-form mt-4" onSubmit={event => {
             event.preventDefault();
             const next = String(new FormData(event.currentTarget).get("name") ?? "").trim();
@@ -241,9 +241,9 @@ export function Planner() {
         {dialog === "guide" && (
           <PlannerDialog key="guide" title="How CampusFlow works" onClose={() => setDialog(null)}>
             <ol className="list-decimal space-y-3 pl-6 text-muted-foreground">
-              <li>Add your coursework under Today or Tasks.</li>
-              <li>Open any task for notes and mark it complete.</li>
-              <li>Check Timetable for class times and locations.</li>
+              <li>Use Add task to save coursework or a reminder.</li>
+              <li>Open a task to read its notes or mark it done.</li>
+              <li>Check Timetable for class times and rooms.</li>
             </ol>
           </PlannerDialog>
         )}
@@ -270,7 +270,7 @@ export function Planner() {
                   <button key={item} type="button" className="planner-nav" aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>
                 )}
               </div>
-              {visibleTasks.length === 0 && <p className="mt-4 text-sm text-muted-foreground">No tasks match this filter.</p>}
+              {visibleTasks.length === 0 && <p className="mt-4 text-sm text-muted-foreground">No tasks here yet.</p>}
               <ul className="mt-4 space-y-2">
                 {visibleTasks.map(task => (
                   <li key={task.id}>
